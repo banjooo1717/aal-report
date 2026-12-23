@@ -41,3 +41,4 @@ table{width:100%;border-collapse:collapse;margin:8px 0 12px}th,td{padding:12px 0
 .lock{padding:26px 0;display:grid;gap:12px}.lock label{font-weight:900}.lock input{font:600 18px var(--sans);padding:14px;border:2px solid #fff;background:var(--bg);color:#fff;border-radius:0;width:100%}.lock button{font:900 18px var(--sans);padding:14px;background:var(--y);color:var(--k);border:0;border-radius:0}
 .pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 18px}.pick button{font:700 14px var(--sans);min-height:44px;background:none;color:#fff;border:2px solid var(--ln);border-radius:0;padding:0}.pick .sel{background:var(--y);color:var(--k);border-color:var(--y)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.bad{--big:var(--k)}.gp{white-space:nowrap}.gp .w{font:900 17px/1.4 var(--sans);letter-spacing:0}
