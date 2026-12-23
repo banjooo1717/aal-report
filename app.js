@@ -1,5 +1,6 @@
 'use strict';
-// 見るだけのアプリ。注文・取引所の鍵は扱わない。外と話すのは、同じ場所の data.json と、取引所の公開の値段だけ。
+// 見るだけのアプリ。注文・取引所の鍵は扱わない。外と話すのは、日報の置き場（RAW）と、同じ場所の data.json と、取引所の公開の値段だけ。
+const RAW='https://raw.githubusercontent.com/banjooo1717/aal-report/data/data.json'; // 同じ物が index.html の CSP と sw.js にもある
 const $=document.getElementById('app'),NS='http://www.w3.org/2000/svg';
 const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;for(const x of k.flat())if(x!=null)e.append(x);return e};
 const svg=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
@@ -37,9 +38,11 @@ function check(d){
 }
 // 前に見た日報より古い物・始まる前の物に戻っていないか（見本は数えない）
 function fresh(d){
-  OLD='';if(d.sample)return d;let seen=null;try{seen=localStorage.getItem('g')}catch{}
+  OLD='';if(d.sample)return d;let seen=null,when=0;try{seen=localStorage.getItem('g');when=Number(localStorage.getItem('gt'))}catch{}
   if(d.state==='wait'){need(!seen,'始まる前の日報に戻っています。');return d}
-  if(seen&&at(d.generated)<at(seen))OLD='前に見た物より古い日報です。';else try{localStorage.setItem('g',d.generated)}catch{}
+  // 置き場は、配る所によって数分古い事がある。新しい物を見てから 10 分は、前の物が来ても騒がない
+  if(seen&&at(d.generated)<at(seen)){if(Date.now()-when>6e5)OLD='前に見た物より古い日報です。'}
+  else if(d.generated!==seen)try{localStorage.setItem('g',d.generated);localStorage.setItem('gt',Date.now())}catch{}
   return d;
 }
 const fail=e=>({state:'bad',lead:e instanceof Bad?e.message:'日報の中身が壊れています。'});
@@ -56,7 +59,9 @@ function status(d){
 let LOADING=0;
 async function load(){
   const me=++LOADING;let d=null,lock=null,err='',j;
-  try{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)throw 0;j=await r.json();if(r.headers.get('x-old'))err='電波が無いので、前に取った日報を出しています。'}catch{j=null}
+  try{let r=await fetch(RAW,{cache:'no-store',credentials:'omit'});
+    if(r.status===404)r=await fetch('data.json',{cache:'no-store'}); // 置き場がまだ無い（始まる前）。ほかの誤りの時は、始まる前に戻さない
+    if(!r.ok)throw 0;j=await r.json();if(r.headers.get('x-old'))err='新しい日報を取れないので、前に取った物を出しています。'}catch{j=null}
   if(me!==LOADING)return; // 後から始めた読み込みを優先する
   if(!j){ERR='日報を取れませんでした。電波のある所で、もう一度開いてください。';draw();return}
   try{
