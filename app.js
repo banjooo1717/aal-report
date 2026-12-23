@@ -5,7 +5,6 @@ const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;for(c
 const svg=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
 const n=v=>Math.round(v).toLocaleString('ja-JP'),pm=v=>{const r=Math.round(v);return(r>0?'+':r<0?'−':'')+n(Math.abs(r))},yen=(v,s)=>[s?pm(v):n(v),el('small','','円')];
 const hm=t=>new Date(t).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
-const COLORS=['水色','朱色','うす紫','ミント'];
 let D=null,LIVE={},ERR='',LOCK=null,OLD='',SHOWN='';
 
 // ---- 合言葉（鍵は取り出せない形で、この端末の中だけに置く）
@@ -103,13 +102,13 @@ function chart(s){const W=1000,H=360,all=[...s.mine,...s.hold],a=Math.min(...all
   return [p,el('p','rng',N>1?el('span','',day(0)):el('span'),el('span','',day(N-1))),tip]}
 const hero=(t,sub,...r)=>el('header','hero',el('div','in',el('div','',el('h1','',t),el('p','sub',sub)),...r));
 const stamp=()=>{const e=el('span');e.dataset.t='';return e};
-function foot(){const i=Number(localStorage.getItem('c')??3);return el('footer','',el('p','','配色を試す'),el('div','pick',COLORS.map((c,k)=>{const b=el('button',k===i?'sel':'',c);b.type='button';b.addEventListener('click',()=>{localStorage.setItem('c',k);draw()});return b})),D&&D.sample?el('p','','見本です。値段だけが本物で、ほかの数字は架空です。'):null,D&&D.version?el('p','',`動いた版 ${D.version}`):null)}
+function foot(){return el('footer','',D&&D.sample?el('p','','見本です。値段だけが本物で、ほかの数字は架空です。'):null,D&&D.version?el('p','',`動いた版 ${D.version}`):null)}
 function draw(){
   try{paint()}catch{D=fail(null);LOCK=null;paint()}
 }
 function paint(){
   SHOWN=D&&D.coins?status(D).title:'';
-  document.documentElement.className='c'+(Number(localStorage.getItem('c')??3)+1);document.body.className='';
+  document.body.className='';
   const o=[el('p','strip',(D&&D.sample?'見本です。数字は架空です。':'')+'紙の運用です。実際のお金は動いていません。')];
   if(ERR)o.push(el('p','err',ERR));
   if(LOCK){const f=el('form','lock',el('label','','合言葉')),i=el('input');i.type='password';i.autocomplete='current-password';i.setAttribute('aria-label','合言葉');const b=el('button','','開く'),m=el('p','msg','この iPhone で 1 回だけ入れます。');f.append(i,b,m);
